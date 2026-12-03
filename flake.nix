@@ -259,6 +259,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    };
+
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs = {

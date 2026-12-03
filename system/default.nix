@@ -22,6 +22,7 @@ let
     ./services/openssh.nix
     ./services/pipewire.nix
     ./services/signal-notify.nix
+    ./services/rex.nix
     ./services/signal-reporting-bot.nix
     ./services/smartd.nix
     ./services/traefik.nix
