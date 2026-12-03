@@ -4,6 +4,22 @@
   ...
 }:
 {
+  assertions = [
+    {
+      assertion =
+        let
+          kex = config.services.openssh.settings.KexAlgorithms or null;
+          allowed = [
+            "mlkem768x25519-sha256"
+            "sntrup761x25519-sha512"
+            "sntrup761x25519-sha512@openssh.com"
+          ];
+        in
+        kex != null && builtins.length kex > 0 && lib.all (a: builtins.elem a allowed) kex;
+      message = "sshd must force post-quantum KEX only (mlkem768x25519-sha256, sntrup761x25519-sha512). Remove classical algorithms from services.openssh.settings.KexAlgorithms.";
+    }
+  ];
+
   services = {
     openssh = {
       enable = true;
@@ -18,6 +34,9 @@
         PermitRootLogin = "no";
         StreamLocalBindUnlink = "yes";
         GatewayPorts = "clientspecified";
+        KexAlgorithms = [
+          "mlkem768x25519-sha256"
+        ];
       };
     };
 

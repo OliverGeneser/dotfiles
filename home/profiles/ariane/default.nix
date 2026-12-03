@@ -109,21 +109,6 @@
     terminal.programs.ssh = {
       withGSSAPI = true;
       extraHosts = {
-        "bitbucket-qinspect" = {
-          hostname = "bitbucket.org";
-          identityFile = "~/.ssh/ssh_prod_qreport";
-          identitiesOnly = true;
-        };
-        "qmaster.q-inspect.com" = {
-          hostname = "qmaster.q-inspect.com";
-          identityFile = "~/.ssh/ssh_prod_qreport";
-          identitiesOnly = true;
-        };
-        "q-inspect.dk" = {
-          hostname = "q-inspect.dk";
-          identityFile = "~/.ssh/ssh_prod_qreport";
-          identitiesOnly = true;
-        };
         "thor" = {
           hostname = "thor";
           port = 22;
@@ -155,33 +140,10 @@
         "aiadm" = {
           hostname = "aiadm.cern.ch";
           user = "ogeneser";
-          kexAlgorithms = [
-            "curve25519-sha256"
-            "curve25519-sha256@libssh.org"
-            "ecdh-sha2-nistp256"
-            "ecdh-sha2-nistp384"
-            "ecdh-sha2-nistp521"
-            "diffie-hellman-group-exchange-sha256"
-            "diffie-hellman-group14-sha256"
-            "diffie-hellman-group16-sha512"
-            "diffie-hellman-group18-sha512"
-          ];
         };
         "zenodo-*" = {
           hostname = "%h.cern.ch";
           user = "root";
-          kexAlgorithms = [
-            "curve25519-sha256"
-            "curve25519-sha256@libssh.org"
-            "ecdh-sha2-nistp256"
-            "ecdh-sha2-nistp384"
-            "ecdh-sha2-nistp521"
-            "diffie-hellman-group-exchange-sha256"
-            "diffie-hellman-group14-sha256"
-            "diffie-hellman-group16-sha512"
-            "diffie-hellman-group18-sha512"
-          ];
-
           GSSAPIAuthentication = true;
           GSSAPIDelegateCredentials = true;
           setEnv = [ "TERM=xterm-256color" ];
@@ -189,7 +151,6 @@
           #  TERM = "xterm-256color";
           #};
         };
-
         "zenodo-ops" = {
           requestTTY = true;
           remoteCommand = "tmux new-session -A -s oliver";

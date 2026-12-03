@@ -101,21 +101,6 @@
     };
 
     terminal.programs.ssh.extraHosts = {
-      "bitbucket-qinspect" = {
-        hostname = "bitbucket.org";
-        identityFile = "~/.ssh/ssh_prod_qreport";
-        identitiesOnly = true;
-      };
-      "qmaster.q-inspect.com" = {
-        hostname = "qmaster.q-inspect.com";
-        identityFile = "~/.ssh/ssh_prod_qreport";
-        identitiesOnly = true;
-      };
-      "q-inspect.dk" = {
-        hostname = "q-inspect.dk";
-        identityFile = "~/.ssh/ssh_prod_qreport";
-        identitiesOnly = true;
-      };
       "thor" = {
         hostname = "thor";
         port = 22;
@@ -136,13 +121,6 @@
         user = "oliverg";
         identityFile = "~/.ssh/id_ecdsa_sk";
         identitiesOnly = false;
-        kexAlgorithms = [
-          "sntrup761x25519-sha512"
-          "sntrup761x25519-sha512@openssh.com"
-          "mlkem768x25519-sha256"
-          "curve25519-sha256"
-          "curve25519-sha256@libssh.org"
-        ];
       };
       "tunnelboy" = {
         hostname = "10.0.0.230";
