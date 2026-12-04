@@ -44,19 +44,42 @@
     };
   };
 
-  environment = {
-    systemPackages = [ pkgs.git ];
-    variables = {
-      CLOUDFLARE_API_TOKEN = "$(cat ${config.sops.secrets."cloudflare_api_token".path})";
-      CLOUDFLARE_DEFAULT_ACCOUNT_ID = "$(cat ${
-        config.sops.secrets."cloudflare_default_account_id".path
-      })";
-      CONTEXT7_API_KEY = "$(cat ${config.sops.secrets."context7_api_key".path})";
-      SEARXNG_API_URL = "$(cat ${config.sops.secrets."searxng_api_url".path})";
-      LITELLM_API_URL = "$(cat ${config.sops.secrets."litellm_api_url".path})";
-      LITELLM_API_KEY = "$(cat ${config.sops.secrets."litellm_api_key".path})";
-    };
-  };
+  # API secrets are not exported into every shell. Tools that need them read
+  # the files directly (opencode {file:...}) or through a wrapper (claude, codex);
+  # for anything else, opt in per command: `with-secrets wrangler deploy`.
+  environment.systemPackages =
+    let
+      secretEnv = {
+        CLOUDFLARE_API_TOKEN = "cloudflare_api_token";
+        CLOUDFLARE_DEFAULT_ACCOUNT_ID = "cloudflare_default_account_id";
+        CONTEXT7_API_KEY = "context7_api_key";
+        SEARXNG_API_URL = "searxng_api_url";
+        LITELLM_API_URL = "litellm_api_url";
+        LITELLM_API_KEY = "litellm_api_key";
+      };
+    in
+    [
+      pkgs.git
+      (pkgs.writeShellApplication {
+        name = "with-secrets";
+        text = ''
+          if [ "$#" -eq 0 ]; then
+            echo "usage: with-secrets <command> [args...]" >&2
+            echo "runs <command> with: ${lib.concatStringsSep " " (lib.attrNames secretEnv)}" >&2
+            exit 64
+          fi
+        ''
+        + lib.concatStrings (
+          lib.mapAttrsToList (var: secret: ''
+            ${var}="$(< ${config.sops.secrets.${secret}.path})"
+            export ${var}
+          '') secretEnv
+        )
+        + ''
+          exec "$@"
+        '';
+      })
+    ];
 
   nix =
     let

@@ -1,10 +1,17 @@
 {
+  config,
   inputs,
   lib,
+  osConfig,
   pkgs,
   self,
   ...
 }:
+let
+  # opencode substitutes {file:path} in its config at startup (trimmed), so
+  # secrets are read from their sops files instead of the environment.
+  secretFile = name: "{file:${osConfig.sops.secrets.${name}.path}}";
+in
 {
   programs.opencode = {
     enable = true;
@@ -30,13 +37,21 @@
     settings = {
       autoupdate = false;
       plugins = [ ];
+
+      # Overrides the shared ./mcp.nix entry to add the API key.
+      mcp.context7 = {
+        type = "remote";
+        inherit (config.programs.mcp.servers.context7) url;
+        headers.CONTEXT7_API_KEY = secretFile "context7_api_key";
+      };
+
       provider = {
         cern-litellm = {
           npm = "@ai-sdk/openai-compatible";
           name = "CERN LiteLLM";
           options = {
-            baseURL = "{env:LITELLM_API_URL}";
-            apiKey = "{env:LITELLM_API_KEY}";
+            baseURL = secretFile "litellm_api_url";
+            apiKey = secretFile "litellm_api_key";
           };
           models = {
             "gpt-5.6-sol" = {
