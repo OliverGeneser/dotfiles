@@ -21,6 +21,7 @@ let
     ./services/jellyfin.nix
     ./services/openssh.nix
     ./services/pipewire.nix
+    ./services/signal-notify.nix
     ./services/signal-reporting-bot.nix
     ./services/smartd.nix
     ./services/traefik.nix

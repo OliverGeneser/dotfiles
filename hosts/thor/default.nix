@@ -7,25 +7,13 @@
   ...
 }:
 let
-  zedSignal = pkgs.writeShellScript "zed-signal" ''
-        #!${pkgs.bash}/bin/bash
-
-        HOST="$(hostname)"
-
-        MESSAGE="ZFS event on $HOST
-
-    Pool:    $ZEVENT_POOL
-    Class:   $ZEVENT_SUBCLASS
-    Time:    $(date)
-
-    EID:     $ZEVENT_EID"
-
-
-        ${pkgs.signal-cli}/bin/signal-cli \
-          --config /home/nixos/.local/share/signal-cli \
-          send -g "TO+DykH3guaqDHrFpJzM1QUQzSAfqBsEIgwVKrP74rQ=" \
-          -m "$MESSAGE"
-  '';
+  # The runner calls signal-cli itself (as root); use the wrapper so it runs
+  # as the account owner (system/services/signal-notify.nix).
+  snapraid-btrfs-runner =
+    self.packages.${pkgs.stdenv.hostPlatform.system}.snapraid-btrfs-runner.override
+      {
+        signal-cli = config.custom.signal.cli;
+      };
 in
 {
   imports = [
@@ -121,8 +109,8 @@ in
         mergerfs
         mergerfs-tools
         self.packages.${pkgs.stdenv.hostPlatform.system}.snapraid-btrfs
-        self.packages.${pkgs.stdenv.hostPlatform.system}.snapraid-btrfs-runner
-        signal-cli
+        snapraid-btrfs-runner
+        # signal-cli comes from system/services/signal-notify.nix (wrapper)
       ];
     };
 
@@ -172,12 +160,13 @@ in
             ZED_USE_ENCLOSURE_LEDS = true;
             ZED_SCRUB_AFTER_RESILVER = true;
 
-            # Disable built-in mail handling
-            ZED_EMAIL_ADDR = [ ];
-            ZED_EMAIL_PROG = "";
-
-            # Custom notifier
-            ZED_NOTIFY_PROG = "${zedSignal}";
+            # Notify via Signal. ZED has no generic notifier hook (there is no
+            # ZED_NOTIFY_PROG), so use the email path: ZED pipes the message
+            # body to ZED_EMAIL_PROG and passes the subject as the argument.
+            # ZED_EMAIL_ADDR only has to be non-empty.
+            ZED_EMAIL_ADDR = [ "signal" ];
+            ZED_EMAIL_PROG = lib.getExe config.custom.signal.notify;
+            ZED_EMAIL_OPTS = "'@SUBJECT@'";
           };
         };
       };
@@ -254,9 +243,7 @@ in
           serviceConfig = {
             Type = "oneshot";
             User = "root";
-            ExecStart = "${
-              self.packages.${pkgs.stdenv.hostPlatform.system}.snapraid-btrfs-runner
-            }/bin/snapraid-btrfs-runner";
+            ExecStart = lib.getExe' snapraid-btrfs-runner "snapraid-btrfs-runner";
           };
         };
         mattermost-youtube-reminder = {
@@ -373,7 +360,6 @@ in
         "/var/lib/traefik"
         "/var/lib/postgresql"
         "/etc/zfs"
-        "/root/.local/share/signal-cli"
       ];
     };
   };

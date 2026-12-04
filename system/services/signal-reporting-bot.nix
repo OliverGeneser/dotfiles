@@ -67,15 +67,15 @@ let
         )\n"
     done
 
-    echo -e "$MESSAGE" | ${pkgs.signal-cli}/bin/signal-cli --config /home/nixos/.local/share/signal-cli send -g "TO+DykH3guaqDHrFpJzM1QUQzSAfqBsEIgwVKrP74rQ=" --message-from-stdin
-    ${pkgs.signal-cli}/bin/signal-cli --config /home/nixos/.local/share/signal-cli receive
+    # signal-cli runs as the account owner even though this service runs as root.
+    echo -e "$MESSAGE" | ${lib.getExe config.custom.signal.notify}
+    ${lib.getExe config.custom.signal.cli} --config ${lib.escapeShellArg config.custom.signal.configDir} receive
   '';
 in
 {
   environment.systemPackages = [
     smartShortReporting
     pkgs.smartmontools
-    pkgs.signal-cli
   ];
 
   systemd = {
