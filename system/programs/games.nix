@@ -73,7 +73,19 @@
       }
     ];
 
-  environment.systemPackages = [
-    inputs.prismlauncher.packages.${pkgs.stdenv.hostPlatform.system}.prismlauncher
-  ];
+  # prismlauncher is installed from nixpkgs in home/programs/games.
+
+  # CS2 on Vulkan is locked to the native resolution; csgo-vulkan-fix fakes
+  # 1280x960 (4:3 stretched). CS2 launch options must match:
+  #   -vulkan -window -w 1280 -h 960
+  # then fullscreen the game manually.
+  custom.hyprland = {
+    plugins = [ inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix ];
+    pluginConfig = ''
+      if hl.plugin.csgo_vulkan_fix then
+        hl.config({ plugin = { csgo_vulkan_fix = { fix_mouse = true } } })
+        hl.plugin.csgo_vulkan_fix.vkfix_app({ app = "cs2", w = 1280, h = 960 })
+      end
+    '';
+  };
 }

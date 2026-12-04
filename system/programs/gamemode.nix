@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }: {
+{ pkgs, ... }: {
   programs.gamemode = {
     enable = true;
     settings = {
@@ -17,19 +17,7 @@
     };
   };
 
-  # see https://github.com/fufexan/nix-gaming/#pipewire-low-latency
-  security.rtkit.enable = true;
-  services.pipewire = {
-    lowLatency = {
-      # enable this module
-      enable = false;
-      # defaults (no need to be set unless modified)
-      quantum = 64;
-      rate = 48000;
-    };
-  };
-
-  imports = [
-    inputs.nix-gaming.nixosModules.pipewireLowLatency
-  ];
+  # PipeWire low latency (nix-gaming's pipewireLowLatency) was imported but
+  # disabled, so the input was dropped. If you want it back, NixOS can do it
+  # natively via services.pipewire.extraConfig.pipewire."92-low-latency".
 }

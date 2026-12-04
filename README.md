@@ -65,3 +65,9 @@ sudo nixos-enter
 ```
 nix build .#sd-aarch64Configurations.tunnelboy
 ```
+
+### CS2
+
+```
+-vulkan -window -w 1280 -h 960
+```
