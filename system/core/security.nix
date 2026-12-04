@@ -49,7 +49,12 @@
     # userland niceness
     rtkit.enable = true;
 
-    # don't ask for password for wheel group
-    sudo.wheelNeedsPassword = false;
+    sudo = {
+      # sudo asks for your password (or fingerprint on laptops, see
+      # hardware/fingerprint.nix), so a process running as you can't get root.
+      wheelNeedsPassword = true;
+      # Only wheel members may execute sudo at all (mitigates sudo CVEs).
+      execWheelOnly = true;
+    };
   };
 }

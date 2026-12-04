@@ -22,9 +22,7 @@
 
   security = {
     sudo = {
-      wheelNeedsPassword = false;
-      # Only allow members of the wheel group to execute sudo by setting the executable’s permissions accordingly. This prevents users that are not members of wheel from exploiting vulnerabilities in sudo such as CVE-2021-3156.
-      execWheelOnly = true;
+      # Password and execWheelOnly are set for all hosts in security.nix.
       # Don't lecture the user. Less mutable state.
       extraConfig = ''
         Defaults lecture = never

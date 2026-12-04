@@ -55,6 +55,7 @@ let
 
   laptop = desktop ++ [
     ./hardware/bluetooth.nix
+    ./hardware/fingerprint.nix
 
     ./services/backlight.nix
     ./services/power.nix

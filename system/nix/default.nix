@@ -112,10 +112,9 @@
         keep-derivations = true;
         keep-outputs = true;
 
-        trusted-users = [
-          "root"
-          "@wheel"
-        ];
+        # trusted-users is left at the NixOS default (root only): trusted users
+        # can import unsigned store paths and set substituters, which is
+        # equivalent to root. Builds still work for everyone.
 
         system-features = [
           "kvm"

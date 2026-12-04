@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  osConfig,
   pkgs,
   lib,
   self,
@@ -26,6 +27,10 @@
         # empty submit).
         ignore_empty_input = true;
       };
+
+      # Native fingerprint unlock on hosts with fprintd (laptops). Runs in
+      # parallel with password entry; PAM fingerprint is off for hyprlock.
+      auth.fingerprint.enabled = osConfig.services.fprintd.enable;
 
       animation = [
         "inputFieldDots, 1, 2, linear"

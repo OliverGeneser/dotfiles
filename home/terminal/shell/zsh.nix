@@ -64,7 +64,6 @@
       ppc = "powerprofilesctl";
       pf = "powerprofilesctl launch -p performance";
       tree = "eza --tree";
-      sudo = "sudo -E -s";
       curl = "curlie";
       rm = "trash";
       ping = "gping";
