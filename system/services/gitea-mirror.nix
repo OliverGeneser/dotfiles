@@ -45,8 +45,10 @@
     volumes = [
       "/persist/docker-volumes/gitea-mirror/data:/app/data:rw"
     ];
+    # Localhost only (Podman port forwarding bypasses the firewall);
+    # reachable via Traefik at gitea-mirror.thor.geneser.dev.
     ports = [
-      "4321:4321"
+      "127.0.0.1:4321:4321"
     ];
     user = "1000:100";
     log-driver = "journald";

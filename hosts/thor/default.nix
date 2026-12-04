@@ -129,31 +129,10 @@ in
     networking = {
       hostName = "thor";
       nftables.enable = true;
-      firewall = {
-        allowedTCPPorts = [
-          53
-          80
-          443
-          2283
-          3001
-          3003
-          4500
-          8173
-          8090
-          22000
-        ];
-        allowedUDPPorts = [
-          53
-          80
-          443
-          2283
-          3001
-          3003
-          4500
-          22000
-          21027
-        ];
-      };
+      # No host-wide ports here. Web services are only reachable from the
+      # tailnet via Traefik (tailscale0 is trusted). Opened by their modules:
+      # SSH, Syncthing sync (network/syncthing.nix), and temporarily Immich
+      # (services/immich.nix) and Jellyfin (services/jellyfin.nix) for LAN.
     };
 
     security.tpm2.enable = true;

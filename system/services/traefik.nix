@@ -21,6 +21,7 @@ let
     prowlarr = 9696;
     seerr = 8095;
     qbittorrent = 8090;
+    gitea-mirror = 4321;
   };
 
   # One wildcard Let's Encrypt certificate (*.thor.geneser.dev + the bare
@@ -43,10 +44,8 @@ in
     sopsFile = ./secrets.yaml;
   };
 
-  networking.firewall.allowedTCPPorts = [
-    80
-    443
-  ];
+  # 80/443 are deliberately not opened: tailscale0 is a trusted interface, so
+  # Traefik is reachable from the tailnet only, never from the LAN.
 
   services.traefik = {
     enable = true;

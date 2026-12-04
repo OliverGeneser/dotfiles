@@ -91,15 +91,18 @@
     volumes = [
       "/persist/docker-volumes/gluetun:/gluetun:rw"
     ];
+    # Published on localhost only: Podman's port forwarding bypasses the NixOS
+    # firewall, so 0.0.0.0 would expose these (incl. the HTTP/shadowsocks
+    # proxies) to the whole LAN. Traefik reaches them on 127.0.0.1.
     ports = [
-      "6881:6881"
-      "7878:7878/tcp"
-      "8090:8090/tcp"
-      "8095:8095/tcp"
-      "8388:8388"
-      "8888:8888/tcp"
-      "8989:8989"
-      "9696:9696"
+      "127.0.0.1:6881:6881"
+      "127.0.0.1:7878:7878/tcp"
+      "127.0.0.1:8090:8090/tcp"
+      "127.0.0.1:8095:8095/tcp"
+      "127.0.0.1:8388:8388"
+      "127.0.0.1:8888:8888/tcp"
+      "127.0.0.1:8989:8989"
+      "127.0.0.1:9696:9696"
     ];
     log-driver = "journald";
     extraOptions = [
