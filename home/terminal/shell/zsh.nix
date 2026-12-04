@@ -61,8 +61,6 @@
       l = "eza --group --header --group-directories-first --long --git --all --binary --all --icons always";
       la = "eza -la";
       md = "mkdir -p";
-      ppc = "powerprofilesctl";
-      pf = "powerprofilesctl launch -p performance";
       tree = "eza --tree";
       curl = "curlie";
       rm = "trash";
@@ -77,7 +75,7 @@
       docker-compose = "podman-compose";
 
       # laptop
-      battery = "set batteryCharge (bat /sys/class/power_supply/BAT0/capacity) && set batteryStatus (bat /sys/class/power_supply/BAT0/status); echo -e \"Charge: $batteryCharge% \nCurrently: $batteryStatus\"";
+      battery = ''for b in /sys/class/power_supply/BAT*(N); do printf '%s: %s%% (%s)\n' "''${b:t}" "$(<$b/capacity)" "$(<$b/status)"; done'';
 
       husky = ": > /dev/null";
 

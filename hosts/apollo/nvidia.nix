@@ -31,20 +31,23 @@
     "nvidia"
   ];
 
+  # PRIME offload: the desktop, video decoding and GBM stay on the Intel iGPU;
+  # only `nvidia-offload <app>` uses the NVIDIA GPU. Deliberately not set:
+  # - LIBVA_DRIVER_NAME=nvidia / NVD_BACKEND: forced video decoding onto the
+  #   dGPU (keeps it busy on battery); libva now autodetects the Intel driver.
+  # - GBM_BACKEND=nvidia-drm: made GBM clients (incl. the compositor) use the
+  #   dGPU.
+  # - MOZ_DISABLE_RDD_SANDBOX: only needed for nvidia-vaapi in Firefox/Zen,
+  #   and it disables a browser sandbox.
+  # - WLR_*: wlroots-only, Hyprland ignores them.
+  # - QT_AUTO_SCREEN_SCALE_FACTOR: was "2" (it's a 0/1 flag, and obsolete in Qt 6).
   environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = "nvidia";
     XDG_SESSION_TYPE = "wayland";
 
     GDK_BACKEND = "wayland,x11";
-    NVD_BACKEND = "direct";
-    GBM_BACKEND = "nvidia-drm";
     SDL_VIDEODRIVER = "wayland";
 
-    WLR_BACKEND = "vulkan";
-    WLR_NO_HARDWARE_CURSORS = "1";
-
     MOZ_ENABLE_WAYLAND = "1";
-    MOZ_DISABLE_RDD_SANDBOX = "1";
 
     CLUTTER_BACKEND = "wayland";
 
@@ -52,8 +55,6 @@
     #_JAVA_AWT_WM_NONREPARENTING = "1";
     #AWT_TOOLKIT = "MToolkit";
 
-    # QT HDPI
-    QT_AUTO_SCREEN_SCALE_FACTOR = "2";
     QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
     QT_QPA_PLATFORM = "wayland";
 
