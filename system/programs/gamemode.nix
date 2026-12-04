@@ -12,7 +12,7 @@
         in
         {
           start = "${qs} ipc call notifications disable";
-          end = "${qs} ipc call notifications disable";
+          end = "${qs} ipc call notifications enable";
         };
     };
   };

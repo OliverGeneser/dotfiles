@@ -58,14 +58,19 @@
     };
   };
 
-  services.udev.customRules = [
-    {
-      name = "99-8bitdo-xinput";
-      rules = ''
-        ACTION=="add", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="310a", RUN+="/sbin/modprobe xpad", RUN+="/bin/sh -c 'echo 2dc8 310a > /sys/bus/usb/drivers/xpad/new_id'"
-      '';
-    }
-  ];
+  services.udev.customRules =
+    let
+      modprobe = "${pkgs.kmod}/bin/modprobe";
+      sh = "${pkgs.runtimeShell}";
+    in
+    [
+      {
+        name = "99-8bitdo-xinput";
+        rules = ''
+          ACTION=="add", ATTRS{idVendor}=="2dc8", ATTRS{idProduct}=="310a", RUN+="${modprobe} xpad", RUN+="${sh} -c 'echo 2dc8 310a > /sys/bus/usb/drivers/xpad/new_id'"
+        '';
+      }
+    ];
 
   environment.systemPackages = [
     inputs.prismlauncher.packages.${pkgs.stdenv.hostPlatform.system}.prismlauncher
