@@ -31,10 +31,19 @@ in
         package = pkgs.postgresql_16_jit;
         ensureDatabases = [ "local" ] ++ cfg.databases;
         extensions = ps: with ps; [ vectorchord ];
-        authentication = pkgs.lib.mkOverride 10 ''
-          #...
-          #type database DBuser origin-address auth-method
-          local all       all     trust
+        # Unix socket only (no TCP). Peer auth: the connecting OS user may only
+        # use the roles that the "local" map below allows.
+        authentication = lib.mkOverride 10 ''
+          #type database user auth-method options
+          local  all      all  peer        map=local
+        '';
+        identMap = ''
+          # map  system-user  database-role
+          # every OS user may connect as the role with the same name (immich -> immich, postgres -> postgres)
+          local  /^(.*)$      \1
+          local  root         postgres
+          # the main user may connect as any role, for local development
+          local  ${config.custom.user.name}  /^.*$
         '';
         settings = {
           shared_preload_libraries = [ "vchord.so" ];
