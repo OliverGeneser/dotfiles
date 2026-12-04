@@ -73,8 +73,11 @@
       # pin the registry to avoid downloading and evaling a new nixpkgs version every time
       registry = lib.mapAttrs (_: v: { flake = v; }) flakeInputs;
 
+      # Weekly `nix-store --optimise` via systemd timer instead of
+      # auto-optimise-store, which hardlinks during every build.
+      optimise.automatic = true;
+
       settings = {
-        auto-optimise-store = true;
         builders-use-substitutes = true;
         experimental-features = [
           "nix-command"
