@@ -28,12 +28,13 @@
       allowSFTP = true;
 
       settings = {
-        UseDns = true;
         PasswordAuthentication = false;
+        # With UsePAM, keyboard-interactive would still allow password logins
+        # through PAM even though PasswordAuthentication is off.
+        KbdInteractiveAuthentication = false;
         PubkeyAuthentication = true;
         PermitRootLogin = "no";
         StreamLocalBindUnlink = "yes";
-        GatewayPorts = "clientspecified";
         KexAlgorithms = [
           "mlkem768x25519-sha256"
         ];
@@ -59,10 +60,7 @@
     };
   };
 
-  networking.firewall = {
-    allowedTCPPorts = [ 22 ];
-    allowedUDPPorts = [ 22 ];
-  };
+  networking.firewall.allowedTCPPorts = [ 22 ];
 
   users.users = {
     ${config.custom.user.name}.openssh.authorizedKeys.keys = [
