@@ -171,8 +171,6 @@ in
       # for SSD/NVME
       fstrim.enable = true;
 
-      getty.autologinUser = "nixos";
-
       zfs = {
         trim = {
           enable = true;
