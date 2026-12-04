@@ -178,18 +178,5 @@
         ];
       }
     ];
-
-    wayland.windowManager.hyprland.settings = {
-      monitor = [
-        ", preferred, auto, auto"
-        "DP-5, preferred, auto, auto, bitdepth, 10"
-      ];
-
-      input = {
-        kb_layout = lib.mkForce "us,dk";
-        kb_variant = "altgr-intl,";
-        kb_options = "grp:alt_space_toggle,";
-      };
-    };
   };
 }

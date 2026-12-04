@@ -12,6 +12,10 @@ let
 
   # timeout after which DPMS kicks in
   timeout = 300;
+
+  # With the Lua config, `hyprctl dispatch X` evaluates `hl.dispatch(X)`, so
+  # the old `dispatch dpms off` syntax fails.
+  dpms = action: "hyprctl dispatch 'hl.dsp.dpms({action = \"${action}\"})'";
 in
 {
   # screen idle
@@ -23,7 +27,7 @@ in
     settings = {
       general = {
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = ''hyprctl dispatch 'hl.dsp.dpms({action = "enable"})'';
+        after_sleep_cmd = dpms "enable";
         lock_cmd = "pgrep hyprlock || ${lib.getExe config.programs.hyprlock.package}";
       };
 
@@ -38,8 +42,8 @@ in
         }
         {
           inherit timeout;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = dpms "disable";
+          on-resume = dpms "enable";
         }
         {
           timeout = timeout + 10;
