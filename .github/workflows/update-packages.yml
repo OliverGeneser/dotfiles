@@ -1,0 +1,154 @@
+name: Update packages
+
+on:
+  schedule:
+    # Twice a day (07:29 and 19:29 UTC), off the hour to avoid GitHub's
+    # top-of-hour schedule congestion.
+    - cron: "29 7,19 * * *"
+  workflow_dispatch:
+
+# Auto-merge only once an upstream release is this many days old, so a
+# compromised release has time to be noticed and pulled. Younger releases
+# still get a PR; a later scheduled run enables auto-merge once old enough.
+env:
+  COOLDOWN_DAYS: 3
+
+jobs:
+  # Runs the update scripts (and through them nix-update and upstream builds)
+  # with a read-only token and no stored git credentials. The result is
+  # handed to the `pr` job as an artifact.
+  update:
+    name: Update ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      # One package failing to update must not cancel the others.
+      fail-fast: false
+      matrix:
+        # Each entry has a matching .github/scripts/update-<package>.sh
+        package:
+          - beekeeper-studio
+          - bun
+          - helium
+          - turso-cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          install_url: https://nixos.org/nix/install
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            experimental-features = nix-command flakes
+
+      - name: Update ${{ matrix.package }}
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE: ${{ matrix.package }}
+        run: bash ".github/scripts/update-${PACKAGE}.sh"
+
+      - name: Run nix flake check
+        if: steps.update.outputs.updated == 'true'
+        run: nix flake check --no-warn-dirty
+
+      - name: Collect result
+        if: steps.update.outputs.updated == 'true'
+        env:
+          VERSION: ${{ steps.update.outputs.version }}
+          AGE: ${{ steps.update.outputs.release_age_days }}
+        run: |
+          mkdir -p result
+          git diff >result/changes.patch
+          printf '%s\n' "$VERSION" >result/version
+          printf '%s\n' "$AGE" >result/release_age_days
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.update.outputs.updated == 'true'
+        with:
+          name: update-${{ matrix.package }}
+          path: result/
+          retention-days: 1
+
+  # Opens the PR. Only runs trusted code from the repository checkout and
+  # refuses any patch that is not a plain version/hash bump.
+  pr:
+    name: PR ${{ matrix.package }}
+    needs: update
+    # Still run for the packages that updated when another one failed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: beekeeper-studio
+            file: overlays/default.nix
+          - package: bun
+            file: overlays/default.nix
+          - package: helium
+            file: pkgs/helium/default.nix
+          - package: turso-cli
+            file: overlays/default.nix
+    concurrency:
+      group: update-${{ matrix.package }}
+      cancel-in-progress: false
+    steps:
+      - name: Download result
+        id: download
+        # No artifact means the package was already current (or failed).
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: update-${{ matrix.package }}
+          path: ${{ runner.temp }}/result
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.download.outcome == 'success'
+        with:
+          persist-credentials: false
+
+      - name: Validate and apply
+        id: validate
+        if: steps.download.outcome == 'success'
+        env:
+          RESULT: ${{ runner.temp }}/result
+          FILE: ${{ matrix.file }}
+        run: bash .github/scripts/validate-update.sh "$RESULT" "$FILE"
+
+      - name: Create Pull Request
+        id: create-pr
+        if: steps.validate.outcome == 'success'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: update/${{ matrix.package }}-${{ steps.validate.outputs.version }}
+          delete-branch: true
+          commit-message: "update: ${{ matrix.package }} ${{ steps.validate.outputs.version }}"
+          title: "update: ${{ matrix.package }} ${{ steps.validate.outputs.version }}"
+          body: >-
+            Automated update of `${{ matrix.package }}` to
+            ${{ steps.validate.outputs.version }} from its upstream GitHub
+            releases (see `.github/scripts/update-${{ matrix.package }}.sh`).
+            The release is ${{ steps.validate.outputs.release_age_days }}
+            day(s) old; auto-merge is enabled once it is at least
+            ${{ env.COOLDOWN_DAYS }} days old.
+
+      - name: Enable auto-merge after cooldown
+        if: steps.create-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.create-pr.outputs.pull-request-number }}
+          AGE: ${{ steps.validate.outputs.release_age_days }}
+        run: |
+          if [ "$AGE" -ge "$COOLDOWN_DAYS" ]; then
+            gh pr merge --auto --rebase "$PR" --repo "$GITHUB_REPOSITORY"
+          else
+            echo "::notice::Release is ${AGE} day(s) old; auto-merge waits until it is ${COOLDOWN_DAYS} days old."
+          fi
