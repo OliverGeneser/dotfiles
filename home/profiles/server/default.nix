@@ -1,6 +1,7 @@
 {
   self,
   config,
+  pkgs,
   ...
 }:
 {
@@ -20,17 +21,20 @@
     ../../terminal/programs/yazi
     ../../terminal/programs/xdg.nix
 
-    # terminal emulators
-    ../../terminal/emulators/ghostty.nix
-
     # terminal multiplexers
     ../../terminal/multiplexer/tmux.nix
   ];
   config = {
+    custom.headless = true;
+
     home = {
       username = "nixos";
       homeDirectory = "/home/nixos";
       stateVersion = "23.11";
+
+      # Only ghostty's terminfo, so SSH sessions from ghostty render correctly
+      # (the full ghostty pulls in GTK).
+      packages = [ pkgs.ghostty.terminfo ];
     };
   };
 }

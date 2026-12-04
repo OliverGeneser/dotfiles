@@ -1,19 +1,23 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
 }:
 {
-  # general file info
-  home.packages = with pkgs; [
-    exiftool
-    imagemagick
-    ffmpegthumbnailer
-    fontpreview
-    unar
-    poppler
-  ];
+  # previewers (images, video, fonts, PDFs, archives); not needed headless
+  home.packages = lib.optionals (!config.custom.headless) (
+    with pkgs;
+    [
+      exiftool
+      imagemagick
+      ffmpegthumbnailer
+      fontpreview
+      unar
+      poppler
+    ]
+  );
 
   # yazi file manager
   programs.yazi = {

@@ -32,6 +32,7 @@ let
   desktop = [
     ./core
     ./core/boot.nix
+    ./core/theme.nix
 
     ./hardware/brightness.nix
     ./hardware/bluetooth.nix

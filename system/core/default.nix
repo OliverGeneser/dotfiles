@@ -7,7 +7,7 @@
     ./disko.nix
     ./sops.nix
     ./impermanence.nix
-    ./theme.nix
+    # ./theme.nix (stylix, fonts, wallpapers) is desktop-only, see ../default.nix
     ../nix
     ../programs/zsh.nix
   ];

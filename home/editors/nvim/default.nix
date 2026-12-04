@@ -1,6 +1,7 @@
 {
   pkgs,
   config,
+  lib,
   ...
 }:
 {
@@ -9,18 +10,25 @@
   config = {
     stylix.targets.neovim.enable = false;
 
-    home.packages = with pkgs; [
-      ripgrep
-      fd
-      gcc
-      icu
-      gnumake
-      alejandra
-      prettier
-      prettierd
-      # black
-      blade-formatter
-    ];
+    home.packages =
+      with pkgs;
+      [
+        ripgrep
+        fd
+        # nvim-treesitter compiles its parsers, so a C toolchain is needed on
+        # every host, including thor.
+        gcc
+        gnumake
+        alejandra
+      ]
+      # web/dev formatters, only used on the workstations
+      ++ lib.optionals (!config.custom.headless) [
+        icu
+        prettier
+        prettierd
+        # black
+        blade-formatter
+      ];
 
     programs.neovim = {
       enable = true;

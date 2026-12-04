@@ -2,11 +2,13 @@
   self,
   config,
   inputs,
+  osConfig,
   pkgs,
   ...
 }:
 {
   imports = [
+    ./headless.nix
     ./terminal
     inputs.nix-index-db.homeModules.nix-index
     inputs.tailray.homeManagerModules.default
@@ -48,7 +50,10 @@
     "${monospace.name} ${toString sizes.popups}";
 
   stylix = {
-    enable = true;
+    # Follow the system: theme.nix (and so stylix) is desktop-only, which keeps
+    # fonts and wallpapers out of thor. The module stays imported so other
+    # modules can still set stylix.targets.*.
+    enable = osConfig.stylix.enable or false;
     autoEnable = true;
 
     # `home-manager.useGlobalPkgs` makes home-manager ignore `nixpkgs.overlays`,
