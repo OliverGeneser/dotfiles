@@ -19,6 +19,12 @@
         immediate_render = true;
         hide_cursor = false;
         no_fade_in = true;
+        # Reset the UI quickly after a failed attempt so a mistype never
+        # looks like a hang. 2000 is upstream default.
+        fail_timeout = 2000;
+        # Don't send empty passwords to PAM (upstream issue #95 hangs on
+        # empty submit).
+        ignore_empty_input = true;
       };
 
       animation = [
@@ -53,6 +59,10 @@
 
           fade_on_empty = false;
           placeholder_text = "Enter Password";
+          # Show PAM failure and let the field reset so you can retry.
+          # $PAMFAIL is current upstream var (older docs used $FAIL).
+          fail_text = "<i>$PAMFAIL</i>";
+          fail_transition = 300;
 
           dots_spacing = 0.2;
           dots_center = true;

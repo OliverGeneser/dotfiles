@@ -44,8 +44,7 @@
   boot.kernelModules = [ "tcp_bbr" ];
 
   security = {
-    # allow wayland lockers to unlock the screen
-    pam.services.hyprlock.text = "auth include login";
+    pam.services.hyprlock = { };
 
     # userland niceness
     rtkit.enable = true;
