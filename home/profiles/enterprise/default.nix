@@ -110,6 +110,7 @@
 
     terminal.programs.ssh.extraHosts = {
       "thor" = {
+        ForwardAgent = true;
         hostname = "thor";
         port = 22;
         user = "nixos";
@@ -117,6 +118,7 @@
         identitiesOnly = true;
       };
       "ironman" = {
+        ForwardAgent = true;
         hostname = "ironman";
         port = 22000;
         user = "oliverg";
@@ -124,6 +126,7 @@
         identitiesOnly = false;
       };
       "tunnelboy" = {
+        ForwardAgent = true;
         hostname = "10.0.0.230";
         port = 22;
         user = "nixos";

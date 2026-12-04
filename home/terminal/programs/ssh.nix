@@ -51,7 +51,7 @@ in
       enableDefaultConfig = false;
       settings = {
         "*" = {
-          ForwardAgent = true;
+          ForwardAgent = false;
           AddKeysToAgent = "yes";
           KexAlgorithms = [
             "mlkem768x25519-sha256"
@@ -64,7 +64,6 @@ in
             "sntrup761x25519-sha512"
             "sntrup761x25519-sha512@openssh.com"
           ];
-          ForwardAgent = true;
         };
 
       }
