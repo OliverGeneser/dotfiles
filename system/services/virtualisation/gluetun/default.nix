@@ -7,6 +7,10 @@
 }:
 {
   # Runtime
+  # Container images are pinned by digest (refresh with
+  # skopeo inspect --format '{{.Digest}}' docker://<image>:latest).
+  # The podman-pinned-image-check timer (see ../podman) diffs each pin
+  # against the registry daily and alerts via Signal when stale.
   virtualisation.podman = {
     enable = true;
     autoPrune.enable = true;
@@ -86,7 +90,7 @@
 
   # Containers
   virtualisation.oci-containers.containers."gluetun" = {
-    image = "ghcr.io/qdm12/gluetun:latest";
+    image = "ghcr.io/qdm12/gluetun:latest@sha256:386bb044064ca50afed6eba43fff0d10e15c9c62752b415c6a6b219e4065c870";
     environmentFiles = [ config.sops.secrets.gluetun_env.path ];
     volumes = [
       "/persist/docker-volumes/gluetun:/gluetun:rw"
@@ -133,7 +137,7 @@
   };
 
   virtualisation.oci-containers.containers."qbittorrent" = {
-    image = "lscr.io/linuxserver/qbittorrent:latest";
+    image = "lscr.io/linuxserver/qbittorrent:latest@sha256:bed7ec2b4268d7a904c864440a78c18ecc53e6b7e054413e9d1c99afb8c7f163";
     environmentFiles = [ config.sops.secrets.qbittorrent_env.path ];
     volumes = [
       "/persist/torrents:/data/torrents:rw"
@@ -163,7 +167,7 @@
   };
 
   virtualisation.oci-containers.containers."seerr" = {
-    image = "ghcr.io/seerr-team/seerr:latest";
+    image = "ghcr.io/seerr-team/seerr:latest@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2";
     environmentFiles = [ config.sops.secrets.seerr_env.path ];
     volumes = [
       "/persist/docker-volumes/seerr:/app/config:rw"
@@ -192,7 +196,7 @@
   };
 
   virtualisation.oci-containers.containers."radarr" = {
-    image = "ghcr.io/hotio/radarr:latest";
+    image = "ghcr.io/hotio/radarr:latest@sha256:a7aae64feb5e19d73b0e861e48b09c3ac9fac8fb17bd76a58fae4e0367b00865";
     environmentFiles = [ config.sops.secrets.radarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
@@ -223,7 +227,7 @@
   };
 
   virtualisation.oci-containers.containers."sonarr" = {
-    image = "ghcr.io/hotio/sonarr:latest";
+    image = "ghcr.io/hotio/sonarr:latest@sha256:b983e6ef28c03e31024ac81517163dc1b13652ee6e0c454a2e12dd2940aa6f13";
     environmentFiles = [ config.sops.secrets.sonarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
@@ -254,7 +258,7 @@
   };
 
   virtualisation.oci-containers.containers."prowlarr" = {
-    image = "ghcr.io/hotio/prowlarr:latest";
+    image = "ghcr.io/hotio/prowlarr:latest@sha256:862d1bd93b7a8bc1ceaa63dccc01c4eaa27c7e32a3824f94be2c240d4ef523ae";
     environmentFiles = [ config.sops.secrets.prowlarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
