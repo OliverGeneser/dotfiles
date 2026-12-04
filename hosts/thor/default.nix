@@ -25,6 +25,9 @@ in
     custom = {
       user.name = "nixos";
 
+      # Stationary home server: keep announcing mDNS services.
+      network.avahi.publish = true;
+
       services = {
         postgresql = {
           backupLocation = "/mnt/storage/vault/postgresql";

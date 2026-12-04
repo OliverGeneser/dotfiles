@@ -41,7 +41,8 @@
 
     steam = {
       enable = true;
-      dedicatedServer.openFirewall = true;
+      # No dedicated game servers are hosted here; keep 27015 closed.
+      dedicatedServer.openFirewall = false;
       remotePlay.openFirewall = true;
 
       extraCompatPackages = [

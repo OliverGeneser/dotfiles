@@ -38,20 +38,13 @@
   networking = {
     hostName = "enterprise";
     nftables.enable = true;
-    firewall = {
-      allowedTCPPorts = [
-        3000
-        3005
-        8080
-        8081
-        4200
-      ];
-      allowedUDPPorts = [
-        4200
-        8081
-      ];
-    };
+    # Dev servers (3000, 3005, 4200, 8080, 8081, ...) are not opened to the
+    # LAN; reach them from other devices over the tailnet (tailscale0 is
+    # trusted), e.g. http://enterprise:8081.
   };
+
+  # Stationary home machine: keep announcing mDNS services.
+  custom.network.avahi.publish = true;
 
   security.tpm2.enable = true;
 
