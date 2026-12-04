@@ -1,178 +1,201 @@
 {
   self,
   config,
+  lib,
   pkgs,
   inputs,
   ...
 }:
 let
-  wallpapers = "(${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_34-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_40-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_45-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_63-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_72-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_91-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_155-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_162-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_172-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_189-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_192-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_203-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_205-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_207-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_208-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_210-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_212-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_215-black_5120x2880} ${
-    self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_230-black_5120x2880
-  } ${self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_242-black_5120x2880})";
+  inherit (pkgs.stdenv.hostPlatform) system;
+  cfg = config.custom.wallpaperRandomizer;
 
-  wallpaperRandomizer = pkgs.writeShellScriptBin "wallpaperRandomizer" ''
-    wallpapers=${wallpapers}
-    echo wallpapers
-    rand=$[$RANDOM % ''${#wallpapers[@]}]
-    wallpaper=''${wallpapers[$rand]}
+  wallpapers = map (n: self.packages.${system}.wallpapers."gfda_${toString n}-black_5120x2880") [
+    34
+    40
+    45
+    63
+    72
+    91
+    155
+    162
+    172
+    189
+    192
+    203
+    205
+    207
+    208
+    210
+    212
+    215
+    230
+    242
+  ];
 
-    monitor=(`hyprctl monitors | grep Monitor | awk '{print $2}'`)
-    for m in ''${monitor[@]}; do
-      hyprctl hyprpaper wallpaper "$m, $wallpaper, contain"
-    done
-  '';
+  wallpaperRandomizer = pkgs.writeShellApplication {
+    name = "wallpaperRandomizer";
+    runtimeInputs = [
+      config.programs.hyprland.package
+      pkgs.jq
+    ];
+    text = ''
+      wallpapers=(${toString wallpapers})
+      wallpaper=''${wallpapers[RANDOM % ''${#wallpapers[@]}]}
+
+      mapfile -t monitors < <(hyprctl monitors -j | jq -r '.[].name')
+      for m in "''${monitors[@]}"; do
+        hyprctl hyprpaper wallpaper "$m, $wallpaper, contain"
+      done
+    '';
+  };
 in
 {
   imports = [
     inputs.stylix.nixosModules.stylix
   ];
 
-  environment.systemPackages = [ wallpaperRandomizer ];
-  fonts = {
-    enableDefaultPackages = false;
-    fontDir.enable = true;
-    packages = with pkgs; [
-      fira
-      fira-go
-      noto-fonts-color-emoji
-      source-serif
-      ubuntu-classic
-      open-sans
+  options.custom.wallpaperRandomizer.enable = lib.mkEnableOption ''
+    a random hyprpaper wallpaper every 15 minutes. When disabled, hyprpaper is
+    not started and Hyprland's built-in default wallpaper is shown instead
+  '';
 
-      # microsoft
-      corefonts
-
-      liberation_ttf
-      helvetica-neue-lt-std
-
-      # icon fonts
-      material-symbols
-
-      # sans serif
-      roboto
-      (google-fonts.override { fonts = [ "Inter" ]; })
-
-      # monospace
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.symbols-only
-      nerd-fonts.fira-code
-
-      geist-font
-    ];
-
-    fontconfig = {
-      antialias = true;
-      defaultFonts = {
-        serif = [ "Source Serif" ];
-        sansSerif = [
-          "Fira Sans"
-          "FiraGO"
-        ];
-        monospace = [
-          "FiraMono Nerd Font"
-          "SauceCodePro Nerd Font Mono"
-        ];
-        emoji = [ "Noto Color Emoji" ];
-      };
-      enable = true;
-      hinting = {
-        autohint = false;
-        enable = true;
-        style = "slight";
-      };
-      subpixel = {
-        rgba = "rgb";
-        lcdfilter = "light";
-      };
-    };
-  };
-
-  stylix = {
-    enable = true;
-    autoEnable = true;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
-    homeManagerIntegration.autoImport = false;
-    homeManagerIntegration.followSystem = false;
-
-    image = self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_40-black_5120x2880;
-
-    cursor = {
-      name = "Bibata-Modern-Classic";
-      package = pkgs.bibata-cursors;
-      size = 24;
-    };
-
+  config = {
+    environment.systemPackages = lib.mkIf cfg.enable [ wallpaperRandomizer ];
     fonts = {
-      sizes = {
-        terminal = 14;
-        applications = 12;
-        popups = 12;
-      };
+      enableDefaultPackages = false;
+      fontDir.enable = true;
+      packages = with pkgs; [
+        fira
+        fira-go
+        noto-fonts-color-emoji
+        source-serif
+        ubuntu-classic
+        open-sans
 
-      serif = {
-        name = "Source Serif";
-        package = pkgs.source-serif;
-      };
+        # microsoft
+        corefonts
 
-      sansSerif = {
-        name = "Noto Sans";
-        package = pkgs.noto-fonts;
-      };
+        liberation_ttf
+        helvetica-neue-lt-std
 
-      monospace = {
-        package = pkgs.nerd-fonts.fira-mono;
-        name = "FiraMono Nerd Font";
-      };
+        # icon fonts
+        material-symbols
 
-      emoji = {
-        package = pkgs.noto-fonts-color-emoji;
-        name = "Noto Color Emoji";
-      };
-    };
-  };
+        # sans serif
+        roboto
+        (google-fonts.override { fonts = [ "Inter" ]; })
 
-  systemd = {
-    services.wallpaperRandomizer = {
-      wantedBy = [ "graphical-session.target" ];
+        # monospace
+        nerd-fonts.jetbrains-mono
+        nerd-fonts.symbols-only
+        nerd-fonts.fira-code
 
-      description = "Set random desktop background using hyprpaper";
-      after = [
-        "graphical-session-pre.target"
-        "hyprpaper.service"
+        geist-font
       ];
-      partOf = [ "graphical-session.target" ];
 
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${wallpaperRandomizer}/bin/wallpaperRandomizer";
-        IOSchedulingClass = "idle";
+      fontconfig = {
+        antialias = true;
+        defaultFonts = {
+          serif = [ "Source Serif" ];
+          sansSerif = [
+            "Fira Sans"
+            "FiraGO"
+          ];
+          monospace = [
+            "FiraMono Nerd Font"
+            "SauceCodePro Nerd Font Mono"
+          ];
+          emoji = [ "Noto Color Emoji" ];
+        };
+        enable = true;
+        hinting = {
+          autohint = false;
+          enable = true;
+          style = "slight";
+        };
+        subpixel = {
+          rgba = "rgb";
+          lcdfilter = "light";
+        };
       };
     };
 
-    timers.wallpaperRandomizer = {
-      description = "Set random desktop background using hyprpaper on an interval";
-      timerConfig = {
-        OnUnitActiveSec = "15min";
+    stylix = {
+      enable = true;
+      autoEnable = true;
+      base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
+      homeManagerIntegration.autoImport = false;
+      homeManagerIntegration.followSystem = false;
+
+      image = self.packages.${pkgs.stdenv.hostPlatform.system}.wallpapers.gfda_40-black_5120x2880;
+
+      cursor = {
+        name = "Bibata-Modern-Classic";
+        package = pkgs.bibata-cursors;
+        size = 24;
       };
-      wantedBy = [ "timers.target" ];
+
+      fonts = {
+        sizes = {
+          terminal = 14;
+          applications = 12;
+          popups = 12;
+        };
+
+        serif = {
+          name = "Source Serif";
+          package = pkgs.source-serif;
+        };
+
+        sansSerif = {
+          name = "Noto Sans";
+          package = pkgs.noto-fonts;
+        };
+
+        monospace = {
+          package = pkgs.nerd-fonts.fira-mono;
+          name = "FiraMono Nerd Font";
+        };
+
+        emoji = {
+          package = pkgs.noto-fonts-color-emoji;
+          name = "Noto Color Emoji";
+        };
+      };
+    };
+
+    # Runs in the user's session so hyprctl can reach Hyprland's and hyprpaper's
+    # sockets (UWSM exports HYPRLAND_INSTANCE_SIGNATURE to the user manager).
+    # Tied to hyprpaper.service so it only runs on hosts that enable hyprpaper.
+    systemd.user = lib.mkIf cfg.enable {
+      services.wallpaperRandomizer = {
+        description = "Set random desktop background using hyprpaper";
+        wantedBy = [ "hyprpaper.service" ];
+        after = [ "hyprpaper.service" ];
+        partOf = [ "hyprpaper.service" ];
+        unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = lib.getExe wallpaperRandomizer;
+          IOSchedulingClass = "idle";
+          # hyprpaper's IPC socket may not be up yet right after it starts.
+          Restart = "on-failure";
+          RestartSec = 2;
+        };
+      };
+
+      timers.wallpaperRandomizer = {
+        description = "Set random desktop background using hyprpaper on an interval";
+        wantedBy = [ "hyprpaper.service" ];
+        partOf = [ "hyprpaper.service" ];
+        timerConfig = {
+          # OnUnitActiveSec alone never fires if the service has not run yet.
+          OnActiveSec = "15min";
+          OnUnitActiveSec = "15min";
+        };
+      };
     };
   };
 }
