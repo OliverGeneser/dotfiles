@@ -79,6 +79,13 @@ in
   };
 
   config = {
+    # Declared in network/syncthing.nix; syncthing-init runs as the service
+    # user and must be able to read it.
+    sops.secrets.syncthing_ui_password = {
+      owner = config.services.syncthing.user;
+      restartUnits = [ "syncthing-init.service" ];
+    };
+
     services = {
       syncthing = {
         enable = true;
@@ -86,16 +93,15 @@ in
         overrideDevices = true; # overrides any devices added or deleted through the WebUI
         overrideFolders = true; # overrides any folders added or deleted through the WebUI
 
-        guiAddress = "0.0.0.0:8384";
+        # Localhost only; reached remotely through Traefik (syncthing.thor.geneser.dev).
+        guiAddress = "127.0.0.1:8384";
+        guiPasswordFile = config.sops.secrets.syncthing_ui_password.path;
 
         settings = {
           devices = cfg.devices;
           folders = cfg.folders;
 
-          gui = {
-            user = "${cfgUser.name}";
-            password = "password";
-          };
+          gui.user = cfgUser.name;
         };
       };
     };

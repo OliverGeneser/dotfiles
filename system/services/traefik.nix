@@ -112,11 +112,19 @@ in
         };
 
       http.services = lib.mapAttrs (name: port: {
-        loadBalancer.servers = [
-          {
-            url = "http://127.0.0.1:${toString port}";
-          }
-        ];
+        loadBalancer = {
+          servers = [
+            {
+              url = "http://127.0.0.1:${toString port}";
+            }
+          ];
+        }
+        // lib.optionalAttrs (name == "syncthing") {
+          # Syncthing's GUI rejects non-localhost Host headers while it listens
+          # on 127.0.0.1 (DNS-rebinding protection), so forward the backend
+          # address as Host instead of syncthing.thor.geneser.dev.
+          passHostHeader = false;
+        };
       }) proxiedServices;
     };
   };
