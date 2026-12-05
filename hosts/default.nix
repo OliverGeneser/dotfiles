@@ -39,7 +39,6 @@
             home-manager = {
               users.olivergeneser.imports = homeImports."olivergeneser@enterprise";
               extraSpecialArgs = specialArgs;
-              backupFileExtension = ".hm-backup";
             };
           }
         ];
@@ -64,7 +63,6 @@
             home-manager = {
               users.olivergeneser.imports = homeImports."olivergeneser@apollo";
               extraSpecialArgs = specialArgs;
-              backupFileExtension = ".hm-backup";
             };
           }
         ];
@@ -89,7 +87,6 @@
             home-manager = {
               users.olivergeneser.imports = homeImports."olivergeneser@ariane";
               extraSpecialArgs = specialArgs;
-              backupFileExtension = ".hm-backup";
             };
           }
         ];
@@ -112,7 +109,6 @@
             home-manager = {
               users.nixos.imports = homeImports.server;
               extraSpecialArgs = specialArgs;
-              backupFileExtension = ".hm-backup";
             };
           }
         ];
