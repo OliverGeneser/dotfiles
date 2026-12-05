@@ -155,7 +155,8 @@ in
 
         zed = {
           settings = {
-            ZED_DEBUG_LOG = "/tmp/zed.debug.log";
+            # Root-only directory; /tmp is world-writable (symlink tricks).
+            ZED_DEBUG_LOG = "/var/log/zed.debug.log";
 
             ZED_NOTIFY_INTERVAL_SECS = 3600;
             ZED_NOTIFY_VERBOSE = true;
