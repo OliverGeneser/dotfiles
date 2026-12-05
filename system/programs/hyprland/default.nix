@@ -76,6 +76,12 @@ in
         };
     };
 
+    # Polkit authentication agent: shows the password dialog for polkit
+    # actions (fprintd-enroll, udisks mounts, ...). The package ships the
+    # unit, but NixOS only starts user units that are wanted by a target.
+    systemd.packages = [ pkgs.hyprpolkitagent ];
+    systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
+
     # enable hyprland and required options
     programs.hyprland = {
       enable = true;
