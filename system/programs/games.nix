@@ -79,13 +79,38 @@
   # 1280x960 (4:3 stretched). CS2 launch options must match:
   #   -vulkan -window -w 1280 -h 960
   # then fullscreen the game manually.
-  custom.hyprland = {
-    plugins = [ inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix ];
-    pluginConfig = ''
-      if hl.plugin.csgo_vulkan_fix then
-        hl.config({ plugin = { csgo_vulkan_fix = { fix_mouse = true } } })
-        hl.plugin.csgo_vulkan_fix.vkfix_app({ app = "cs2", w = 1280, h = 960 })
-      end
-    '';
-  };
+  custom.hyprland =
+    let
+      csgoBase = inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.csgo-vulkan-fix;
+      csgoFixed = csgoBase.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          # Hyprland refactored several classes into namespaces; upstream
+          # hyprland-plugins still uses the old paths/names, so fix it here.
+          # --replace (not --replace-fail) keeps this forward-compatible if
+          # upstream fixes the source.
+          substituteInPlace main.cpp \
+            --replace 'hyprland/src/managers/SeatManager.hpp' 'hyprland/src/seat/SeatManager.hpp'
+          # CSeatManager -> Seat::CSeatManager
+          if ! grep -q 'using Seat::CSeatManager' main.cpp; then
+            sed -i '/#include "globals.hpp"/a using Seat::CSeatManager;' main.cpp
+          fi
+          # CXWaylandSurface -> XWayland::CXWaylandSurface
+          if ! grep -q 'using XWayland::CXWaylandSurface' main.cpp; then
+            sed -i '/#include "globals.hpp"/a using XWayland::CXWaylandSurface;' main.cpp
+          fi
+          # g_pHyprRenderer -> Render::renderer()
+          substituteInPlace main.cpp \
+            --replace 'g_pHyprRenderer->' 'Render::renderer()->'
+        '';
+      });
+    in
+    {
+      plugins = [ csgoFixed ];
+      pluginConfig = ''
+        if hl.plugin.csgo_vulkan_fix then
+          hl.config({ plugin = { csgo_vulkan_fix = { fix_mouse = true } } })
+          hl.plugin.csgo_vulkan_fix.vkfix_app({ app = "cs2", w = 1280, h = 960 })
+        end
+      '';
+    };
 }
