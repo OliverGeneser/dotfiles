@@ -73,9 +73,11 @@ in
       kernelModules = [
         "zfs"
         "coretemp"
+        # Provided in-tree by kernel 6.18 (CONFIG_SENSORS_IT87=m); the
+        # out-of-tree fork was dropped. force_id is still needed below
+        # because this board's chip (0x8620) isn't auto-detected.
         "it87"
       ];
-      extraModulePackages = with pkgs.linuxPackages_6_18; [ it87 ];
       supportedFilesystems = lib.mkForce [
         "btrfs"
         "zfs"
