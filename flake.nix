@@ -27,6 +27,7 @@
               packages = [
                 pkgs.git
                 config.packages.repl
+                config.packages.update-pinned-images
                 pkgs.nh
                 pkgs.disko
                 pkgs.sops
