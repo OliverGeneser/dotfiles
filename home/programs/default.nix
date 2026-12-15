@@ -13,6 +13,7 @@
     ./communication/vesktop.nix
     ./communication/signal.nix
     ./design
+    ./hex.nix
     ./media
     ./gtk.nix
     ./office

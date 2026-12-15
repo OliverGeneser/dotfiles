@@ -371,6 +371,29 @@
         "type": "gitlab"
       }
     },
+    "hex": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797332235,
+        "narHash": "sha256-IT5ZS3jrNqHL5K1Ks1dyUSiWMl952jFhYORx+MXlZtY=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "9cb4a13aac9152f4a409ed5378a3fd182be0519e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -1460,6 +1483,7 @@
         "flake-parts": "flake-parts",
         "ghostty": "ghostty",
         "git-hooks": "git-hooks",
+        "hex": "hex",
         "home-manager": "home-manager_2",
         "hypridle": "hypridle",
         "hyprland": "hyprland",
