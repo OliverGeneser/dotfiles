@@ -30,7 +30,7 @@ in
       in
       opencodePkg.overrideAttrs (old: {
         node_modules = old.node_modules.override {
-          hash = "sha256-FsN4wUs//WrStOEJ+5/u7PYCYNK69DvonOa/ynOEm6E=";
+          hash = "sha256-sEpEq1jjM71fbwWG5+zAj7if8V97k7hrPAZiTOAGBcA=";
         };
       });
 
