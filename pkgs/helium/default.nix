@@ -4,15 +4,15 @@
   ...
 }:
 let
-  version = "0.23.1.1";
+  version = "0.23.3.1";
   sourceMap = {
     x86_64-linux = pkgs.fetchurl {
       url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-${version}-x86_64.AppImage";
-      hash = "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=";
+      hash = "sha256-2Xxfcx017x7F1S7w1cErx8FFkMgvWcKZdZG8EKZOt7Q=";
     };
     aarch64-linux = pkgs.fetchurl {
       url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-${version}-arm64.AppImage";
-      hash = "sha256-0bmYfjVev31rRZOQcoL+tQ4E3SEJb5I1kR0zi1p+31g=";
+      hash = "sha256-nm/ivGvYRNReI/hVNBMsz+phUNZOkqk5+mzaW+BPJqM=";
     };
   };
 in
