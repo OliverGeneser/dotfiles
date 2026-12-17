@@ -65,8 +65,8 @@ hl.bind(mod .. " + O", hl.dsp.exec_cmd(runOnce("wl-ocr")))
 hl.bind(mod .. " + V", hl.dsp.exec_cmd(toggle("pwvucontrol")))
 hl.bind("XF86Favorites", hl.dsp.exec_cmd(runOnce("wl-ocr")))
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(toggle("qalculate-qt")))
-hl.bind(mod .. " + Z", hl.dsp.exec_cmd("pypr zoom ++0.5"))
-hl.bind(mod .. " + SHIFT + Z", hl.dsp.exec_cmd("pypr zoom"))
+hl.bind(mod .. " + Z", hl.dsp.exec_cmd("pypr-client zoom ++0.5"))
+hl.bind(mod .. " + SHIFT + Z", hl.dsp.exec_cmd("pypr-client zoom"))
 
 -- move focus
 hl.bind(mod .. " + left", hl.dsp.focus({ direction = "l" }))

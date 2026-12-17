@@ -14,7 +14,6 @@ hl.on("hyprland.start", function()
 	--hl.exec_cmd("hyprctl setcursor " .. cursorName .. " " .. cursorSize)
 	hl.exec_cmd("hyprlock")
 	hl.exec_cmd("kanshi")
-	hl.exec_cmd("pypr")
 	hl.exec_cmd("solaar -w hide")
 end)
 
