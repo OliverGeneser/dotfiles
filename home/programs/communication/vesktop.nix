@@ -1,9 +1,12 @@
 { inputs, ... }: {
   imports = [ inputs.nixcord.homeModules.nixcord ];
 
+  # Stylix's nixcord target still reads the old `discord.equicord.enable`
+  # option, which the current nixcord no longer defines.
+  stylix.targets.nixcord.enable = false;
+
   programs.nixcord = {
     enable = true;
-    discord.enable = false;
     vesktop = {
       enable = true;
       #useSystemVencord = false;

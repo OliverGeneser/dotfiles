@@ -42,7 +42,7 @@
   virtualisation.oci-containers.containers."gitea-mirror" = {
     # Pinned 2026-12-04; refresh with
     # skopeo inspect --format '{{.Digest}}' docker://ghcr.io/raylabshq/gitea-mirror:latest
-    image = "ghcr.io/raylabshq/gitea-mirror:latest@sha256:66a599508408404d3ef0f0f23f8306a57dbb7ea317643cd18ac823d61f10e7a2";
+    image = "ghcr.io/raylabshq/gitea-mirror:latest@sha256:fa098b334f9dc555122f2d1b5823ffc3bf9645e77c4b74e20a5a681b4618e5cc";
     environmentFiles = [ config.sops.secrets.gitea_mirror_env.path ];
     volumes = [
       "/persist/docker-volumes/gitea-mirror/data:/app/data:rw"
