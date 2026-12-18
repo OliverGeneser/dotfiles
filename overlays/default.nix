@@ -41,11 +41,11 @@
     bun = self: super: {
       bun = super.bun.overrideAttrs (
         final: prev: {
-          version = "1.4.5";
+          version = "1.5.0";
 
           src = super.fetchurl {
             url = "https://github.com/oven-sh/bun/releases/download/bun-v${final.version}/bun-linux-x64.zip";
-            hash = "sha256-lFWbO1KJlaSUUvnyQEzsdPLv19BuCgAKjNIUsCw2Zus=";
+            hash = "sha256-qIJw1DASw90L9B8Zd691OFHDg7F5yImuHbqCLENTO44=";
           };
         }
       );
