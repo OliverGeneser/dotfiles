@@ -125,9 +125,9 @@
         identityFile = "~/.ssh/id_ecdsa_sk";
         identitiesOnly = false;
       };
-      "tunnelboy" = {
+      "athena" = {
         ForwardAgent = true;
-        hostname = "10.0.0.230";
+        hostname = "athena";
         port = 22;
         user = "nixos";
         identityFile = "~/.ssh/id_ecdsa_sk";
