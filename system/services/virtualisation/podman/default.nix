@@ -76,13 +76,26 @@ in
   # deliberate (bump pin, rebuild) instead of unattended migrations.
   # Only defined where pinned containers exist, so hosts without the
   # server-only signal-notify module still evaluate.
-  systemd.services."podman-pinned-image-check" = lib.mkIf (pinned != { }) {
-    description = "Check for updates to digest-pinned container images";
-    serviceConfig = {
-      Type = "oneshot";
+  systemd.services = {
+    "podman-pinned-image-check" = lib.mkIf (pinned != { }) {
+      description = "Check for updates to digest-pinned container images";
+      serviceConfig = {
+        Type = "oneshot";
+      };
+      script = lib.getExe check;
     };
-    script = lib.getExe check;
-  };
+  }
+  // lib.mapAttrs' (
+    # A container that needs to pull its image at boot can fail transiently while
+    # DNS/DHCP is still coming up. With systemd's default limits that exhausts
+    # the five restarts in seconds and leaves the unit start-limit-hit forever.
+    # Keep retrying slowly until the network/registry is reachable.
+    _name: container:
+    lib.nameValuePair container.serviceName {
+      unitConfig.StartLimitIntervalSec = 0;
+      serviceConfig.RestartSec = "15s";
+    }
+  ) config.virtualisation.oci-containers.containers;
 
   systemd.timers."podman-pinned-image-check" = lib.mkIf (pinned != { }) {
     wantedBy = [ "timers.target" ];

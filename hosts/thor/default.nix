@@ -243,6 +243,11 @@ in
 
     systemd = {
       services = {
+        # server.nix disables wait-online globally, but thor's containers may
+        # need to pull images at boot. Without this they race DNS/DHCP and
+        # fail before ghcr.io/other registries become resolvable.
+        NetworkManager-wait-online.enable = lib.mkForce true;
+
         snapraid-btrfs-sync = {
           description = "Run the snapraid-btrfs sync with the runner";
           startAt = "01:00";
