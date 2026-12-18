@@ -92,11 +92,43 @@
         ];
       };
 
+      athena = nixosSystem {
+        inherit specialArgs;
+        modules = server ++ [
+          ./athena
+
+          {
+            home-manager = {
+              users.nixos.imports = homeImports.athena;
+              extraSpecialArgs = specialArgs;
+            };
+          }
+        ];
+      };
+
       thor = nixosSystem {
         inherit specialArgs;
         modules = server ++ [
           ./thor
           #"${mod}/core/lanzaboote.nix"
+
+          # Media/homelab services
+          "${mod}/hardware/vaapi.nix"
+          "${mod}/network/avahi.nix"
+          "${mod}/services"
+          "${mod}/services/gitea.nix"
+          "${mod}/services/gitea-mirror.nix"
+          "${mod}/services/homepage.nix"
+          "${mod}/services/immich.nix"
+          "${mod}/services/jellyfin.nix"
+          "${mod}/services/pipewire.nix"
+          "${mod}/services/signal-notify.nix"
+          "${mod}/services/rex.nix"
+          "${mod}/services/signal-reporting-bot.nix"
+          "${mod}/services/smartd.nix"
+          "${mod}/services/traefik.nix"
+          "${mod}/services/virtualisation/podman"
+          "${mod}/services/virtualisation/gluetun"
 
           "${mod}/network/syncthing.nix"
 

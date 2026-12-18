@@ -14,6 +14,11 @@
     ./enterprise
   ];
 
+  "athena" = [
+    ../.
+    ./athena
+  ];
+
   "server" = [
     ../.
     ./server
