@@ -101,6 +101,13 @@
           # g_pHyprRenderer -> Render::renderer()
           substituteInPlace main.cpp \
             --replace 'g_pHyprRenderer->' 'Render::renderer()->'
+          # Hyprland 0.57 moved damage helpers to Monitor::Damage
+          if ! grep -q 'hyprland/src/output/Damage.hpp' main.cpp; then
+            sed -i '/#include "globals.hpp"/i #include <hyprland/src/output/Damage.hpp>' main.cpp
+          fi
+          substituteInPlace main.cpp \
+            --replace 'Render::renderer()->damageMonitor' 'Monitor::Damage::monitor' \
+            --replace 'Render::renderer()->damageWindow' 'Monitor::Damage::window'
         '';
       });
     in
