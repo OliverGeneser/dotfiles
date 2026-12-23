@@ -5,7 +5,6 @@
       input = {
         kb_layout = "us,dk",
         kb_variant = "altgr-intl,",
-        kb_options = "grp:alt_space_toggle,",
       }
     })
     hl.monitor({

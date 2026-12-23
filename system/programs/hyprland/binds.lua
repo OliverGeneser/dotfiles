@@ -113,6 +113,9 @@ for i = 1, 10 do
 	hl.bind("ALT + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
+-- switch keyboard layout
+hl.bind("CTRL + ALT + SPACE", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { locked = true })
+
 -- launcher (release bind)
 -- hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("vicinae toggle"), { release = true })
 

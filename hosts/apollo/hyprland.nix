@@ -10,7 +10,6 @@
             input = {
               kb_layout = "dk,us",
               kb_variant = ",altgr-intl",
-              kb_options = ",grp:alt_space_toggle",
             }
           })
 
