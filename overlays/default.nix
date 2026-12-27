@@ -22,11 +22,11 @@
     beekeeper-studio = self: super: {
       beekeeper-studio = super.beekeeper-studio.overrideAttrs (
         final: prev: {
-          version = "6.3.6";
+          version = "6.3.7";
 
           src = super.fetchurl {
             url = "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v${final.version}/beekeeper-studio_${final.version}_amd64.deb";
-            hash = "sha256-JkUcOJcoN7XX+tprBQrR8jwe4RGJUraZTb6fEi6eYJ4=";
+            hash = "sha256-3siUUGAGmCsey47I6+JJ2HYBI+tcmveJsMFL1wlWGj8=";
           };
 
           # 6.1.6 bundles musl duckdb bindings that auto-patchelf can't satisfy.
