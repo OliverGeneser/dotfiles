@@ -69,7 +69,7 @@
 
   # Containers
   virtualisation.oci-containers.containers."gluetun" = {
-    image = "ghcr.io/qdm12/gluetun:latest@sha256:63bcecbd48be2db742440f366231b5fe72e657fcbde02c7285e606e51c147cff";
+    image = "ghcr.io/qdm12/gluetun:latest@sha256:c82194893755302d2c4207e8a1a78a465eda14ca905e840b67b52bd248e82c44";
     environmentFiles = [ config.sops.secrets.gluetun_env.path ];
     volumes = [
       "/persist/docker-volumes/gluetun:/gluetun:rw"
@@ -116,7 +116,7 @@
   };
 
   virtualisation.oci-containers.containers."qbittorrent" = {
-    image = "lscr.io/linuxserver/qbittorrent:latest@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc";
+    image = "lscr.io/linuxserver/qbittorrent:latest@sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7";
     environmentFiles = [ config.sops.secrets.qbittorrent_env.path ];
     volumes = [
       "/persist/torrents:/data/torrents:rw"
@@ -175,7 +175,7 @@
   };
 
   virtualisation.oci-containers.containers."radarr" = {
-    image = "ghcr.io/hotio/radarr:latest@sha256:c6d4c1853275535a6562bd83885d87201a879657670dcd9cec8686c8a918e45f";
+    image = "ghcr.io/hotio/radarr:latest@sha256:2dbc8a2859c37a1fb00834e63733bc9e54e72a9f60dc4273257b9316d8e9c4d0";
     environmentFiles = [ config.sops.secrets.radarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
@@ -206,7 +206,7 @@
   };
 
   virtualisation.oci-containers.containers."sonarr" = {
-    image = "ghcr.io/hotio/sonarr:latest@sha256:c7e3d467a848e275676de676897a3bf2776633e553c599e8b89be24dacc8cc4a";
+    image = "ghcr.io/hotio/sonarr:latest@sha256:33711af48cae83df5ca3013c22dbc84cfd0cc99afa89ee135ae8e664ab1778e4";
     environmentFiles = [ config.sops.secrets.sonarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
@@ -237,7 +237,7 @@
   };
 
   virtualisation.oci-containers.containers."prowlarr" = {
-    image = "ghcr.io/hotio/prowlarr:latest@sha256:5030b5d961afbe9029153b1e12d25fb837b6bff7c52ffabad645876f4601af19";
+    image = "ghcr.io/hotio/prowlarr:latest@sha256:6d23297ebdf904c20548cde38f9af15b363604e5f1963221e5266668f7bcceb7";
     environmentFiles = [ config.sops.secrets.prowlarr_env.path ];
     volumes = [
       "/persist/etc/localtime:/etc/localtime:ro"
