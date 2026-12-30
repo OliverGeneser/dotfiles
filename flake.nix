@@ -150,6 +150,11 @@
 
     # rest of inputs
 
+    blood-nix = {
+      url = "github:grisetio/blood-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     custom-udev-rules = {
       url = "github:OliverGeneser/custom-udev-rules";
     };

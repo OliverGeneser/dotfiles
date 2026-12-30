@@ -105,6 +105,26 @@
         "type": "github"
       }
     },
+    "blood-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798623503,
+        "narHash": "sha256-9czbcoJ07fh3nOBcK2E16pr87hH6tRq2kDvuRuf8ji4=",
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "rev": "f4be4e1a9e4cd33d650528ee950029fcf42f47b3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -1482,6 +1502,7 @@
     },
     "root": {
       "inputs": {
+        "blood-nix": "blood-nix",
         "custom-udev-rules": "custom-udev-rules",
         "disko": "disko",
         "flake-parts": "flake-parts",

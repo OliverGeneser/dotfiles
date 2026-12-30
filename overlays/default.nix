@@ -9,6 +9,7 @@
   flake.overlays = rec {
     upstreams = inputs.nixpkgs.lib.composeManyExtensions [
       beekeeper-studio
+      inputs.blood-nix.overlays.default
       bun
       #gitbutler
       linuxPackages_latest
