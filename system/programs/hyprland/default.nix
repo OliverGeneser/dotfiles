@@ -35,6 +35,8 @@ in
   };
 
   config = {
+    security.pam.services.hyprlock = { };
+
     environment = {
       systemPackages = [
         inputs.hyprland-contrib.packages.${system}.grimblast

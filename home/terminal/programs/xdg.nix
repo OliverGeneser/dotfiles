@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -79,7 +80,7 @@ in
     cacheHome = config.home.homeDirectory + "/.local/cache";
 
     mimeApps = {
-      enable = true;
+      enable = !config.custom.headless;
       defaultApplications = associations;
     };
 
@@ -99,7 +100,7 @@ in
     };
   };
 
-  home.packages = [
+  home.packages = lib.optionals (!config.custom.headless) [
     # used by `gio open` and xdp-gtk
     (pkgs.writeShellScriptBin "xdg-terminal-exec" ''
       ghostty "$@"

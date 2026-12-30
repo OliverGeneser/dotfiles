@@ -121,7 +121,6 @@
           "${mod}/services/homepage.nix"
           "${mod}/services/immich.nix"
           "${mod}/services/jellyfin.nix"
-          "${mod}/services/pipewire.nix"
           "${mod}/services/signal-notify.nix"
           "${mod}/services/rex.nix"
           "${mod}/services/signal-reporting-bot.nix"
@@ -132,10 +131,8 @@
 
           "${mod}/network/syncthing.nix"
 
-          "${mod}/services/vpn.nix"
           "${mod}/services/postgres.nix"
           "${mod}/services/syncthing.nix"
-          "${mod}/services/location.nix"
 
           {
             home-manager = {

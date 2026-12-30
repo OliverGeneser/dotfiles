@@ -1,80 +1,87 @@
 {
   pkgs,
   config,
+  lib,
   ...
 }:
 {
-  home.packages = with pkgs; [
-    # archives
-    zip
-    unzip
-    unrar
+  home.packages =
+    with pkgs;
+    [
+      # archives
+      zip
+      unzip
+      unrar
 
-    # misc
-    libnotify
-    sshfs
+      # misc
+      sshfs
 
-    # utils
-    curlie
-    dust
-    duf
-    delta
-    fd
-    file
-    jq
-    jaq
-    ripgrep
-    gping
+      # utils
+      curlie
+      dust
+      duf
+      delta
+      fd
+      file
+      jq
+      jaq
+      ripgrep
+      gping
 
-    act
+      act
 
-    powertop
-    lm_sensors
-    plocate
+      powertop
+      lm_sensors
+      plocate
 
-    # trash
-    gtrash
-    trash-cli
+      # trash
+      gtrash
+      trash-cli
 
-    sd
-    xcp
+      sd
+      xcp
 
-    lsof
+      lsof
 
-    broot
-    choose
-    chafa
-    doggo
-    dysk
-    entr
-    erdtree
-    gdu
-    gping
-    grex
-    hyperfine
-    hexyl
-    jqp
-    jnv
-    ouch
-    procs
-    tokei
-    plocate
-    #tailspin
-    yq-go
-    viddy
+      broot
+      choose
+      doggo
+      dysk
+      entr
+      erdtree
+      gdu
+      gping
+      grex
+      hyperfine
+      hexyl
+      jqp
+      jnv
+      ouch
+      procs
+      tokei
+      plocate
+      #tailspin
+      yq-go
+      viddy
 
-    eas-cli
+      eas-cli
 
-    # terminal images
-    viu
-    ueberzugpp
+      wget
 
-    wget
+      (if config.custom.headless then ghostscript_headless else ghostscript)
 
-    ghostscript
-
-    qrencode
-  ];
+      qrencode
+    ]
+    # Desktop notifications and terminal image previewers.
+    ++ lib.optionals (!config.custom.headless) (
+      with pkgs;
+      [
+        libnotify
+        chafa
+        viu
+        ueberzugpp
+      ]
+    );
 
   programs = {
     eza.enable = true;

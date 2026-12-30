@@ -28,6 +28,8 @@ let
     ./network/avahi.nix
     ./network/tailscale.nix
 
+    ./nix/nix-ld-desktop.nix
+
     ./programs
 
     ./services
@@ -35,6 +37,7 @@ let
     ./services/greetd.nix
     ./services/pipewire.nix
     ./services/printing.nix
+    ./services/psd.nix
     # ./services/virtualisation/docker
     ./services/virtualisation/podman
     ./services/yubikey.nix

@@ -2,29 +2,19 @@
   programs.nix-ld = {
     enable = true;
 
-    # Sets up all the libraries to load
+    # Sets up all the libraries to load. Graphical/audio libraries live in
+    # nix-ld-desktop.nix so headless servers don't pull them in.
     libraries = with pkgs; [
       stdenv.cc.cc # commonly needed
       stdenv.cc.cc.lib # commonly needed
-      libGL
       glib
-      libsm
-      libice
-      libx11
       zlib # commonly needed
       openssl # commonly needed
 
-      # needed for android emulator
-      pulseaudio
       nss
       nspr
       expat
       libbsd
-      libdrm
-      libxcb
-      libXi
-      libXext
-      libxkbfile
       libpng
     ];
   };

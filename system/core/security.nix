@@ -44,11 +44,6 @@
   boot.kernelModules = [ "tcp_bbr" ];
 
   security = {
-    pam.services.hyprlock = { };
-
-    # userland niceness
-    rtkit.enable = true;
-
     sudo = {
       # sudo asks for your password (or fingerprint on laptops, see
       # hardware/fingerprint.nix), so a process running as you can't get root.
