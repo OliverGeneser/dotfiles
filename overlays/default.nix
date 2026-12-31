@@ -11,10 +11,12 @@
       beekeeper-studio
       inputs.blood-nix.overlays.default
       bun
-      #gitbutler
+      gitbutler
       linuxPackages_latest
       #lutris
       #reuse
+      super-slicer
+      turbo-unwrapped
       turso-cli
       #viddy
       #voxtype
@@ -61,19 +63,28 @@
     };
 
     gitbutler = self: super: {
-      # Workaround for nixpkgs cargoSetupHook (2026-10) forcing system libs
-      # (*_SYS_USE_PKG_CONFIG=1) while gitbutler 0.19.9 doesn't declare them
-      # in buildInputs:
-      # - `ld.bfd: cannot find -lsqlite3` in gitbutler-tauri link -> sqlite
-      # - onig_sys build.rs: `Unable to find oniguruma in pkg-config` -> oniguruma
-      # Same class as viddy/voxtype below. Drop once upstream fixes
-      # pkgs/by-name/gi/gitbutler/package.nix.
-      gitbutler = super.gitbutler.overrideAttrs (old: {
-        buildInputs = (old.buildInputs or [ ]) ++ [
-          super.sqlite
-          super.oniguruma
-        ];
-      });
+      # gitbutler 0.22.3 apps/web requires Node 24.x, while nixpkgs defaults
+      # to nodejs 26. Pin both nodejs and pnpm's embedded nodejs-slim to 24.
+      gitbutler =
+        (super.gitbutler.override {
+          nodejs = super.nodejs_24;
+          pnpm_10 = super.pnpm_10.override {
+            nodejs-slim = super.nodejs-slim_24;
+          };
+        }).overrideAttrs
+          (old: {
+            # git-url-parse 0.6.0 uses `dyn Parser` just to name an associated
+            # type; newer rustc rejects that as not dyn-compatible. Spell out the
+            # concrete Output types instead.
+            postPatch = (old.postPatch or "") + ''
+              patch -d "$cargoDepsCopy/source-registry-0/git-url-parse-0.6.0" -p1 \
+                < ${./gitbutler-fix-git-url-parse.patch}
+            '';
+
+            # TUI snapshot tests assert relative commit ages ("26y ago"), which
+            # drift with the current date; skip the test suite.
+            doCheck = false;
+          });
     };
 
     linuxPackages_latest = self: super: {
@@ -89,6 +100,21 @@
               ./ddcci-probe-retry.patch
             ];
           });
+
+          # xone 0.5.8 fails to build on kernel 7.4 because
+          # snd_card_free_on_error() was removed. 0.6.2 fixes this.
+          xone = lpprev.xone.overrideAttrs (
+            final: _: {
+              version = "0.6.2";
+
+              src = super.fetchFromGitHub {
+                owner = "dlundqvist";
+                repo = "xone";
+                tag = "v${final.version}";
+                hash = "sha256-rBGXDXx3PkuN+qSsl/oWJrqsdaUtoxowxe4OB6w3hFw=";
+              };
+            }
+          );
         }
       );
     };
@@ -133,6 +159,16 @@
       });
     };
 
+    super-slicer = self: super: {
+      # 2.7.61.6 passes Eigen's lazy cast expression to distance_to_squared(),
+      # which expects a concrete Vec; materialize it first.
+      super-slicer-beta = super.super-slicer-beta.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          ./super-slicer-fix-eigen-cast.patch
+        ];
+      });
+    };
+
     reuse = self: super: {
       # Workaround for upstream nixpkgs bug (2026-10):
       # python reuse-6.2.0 fails with "failed to produce output path for
@@ -166,10 +202,9 @@
     };
 
     turbo-unwrapped = self: super: {
-      # Workaround for nixpkgs cargoSetupHook (2026-10) forcing system libs
-      # (ZSTD_SYS_USE_PKG_CONFIG=1, OPENSSL_NO_VENDOR=1, AWS_LC_SYS_USE_SYSTEM=1)
-      # while turbo-unwrapped 2.11.7 declares no system deps. Provide them
-      # until nixpkgs fixes pkgs/by-name/tu/turbo-unwrapped/package.nix.
+      # rustc 1.100 removed box_patterns; patch turborepo-cache/turborepo-lsp
+      # to avoid the feature. Also keep the system libs workaround for the
+      # nixpkgs cargoSetupHook.
       turbo-unwrapped = super.turbo-unwrapped.overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
           super.pkg-config
@@ -178,6 +213,9 @@
           super.zstd
           super.openssl
           super.aws-lc
+        ];
+        patches = (old.patches or [ ]) ++ [
+          ./turbo-fix-box-patterns.patch
         ];
       });
     };

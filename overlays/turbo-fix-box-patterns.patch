@@ -1,0 +1,73 @@
+diff -ruN a/crates/turborepo-cache/src/lib.rs b/crates/turborepo-cache/src/lib.rs
+--- a/crates/turborepo-cache/src/lib.rs	2026-12-30 13:22:53.273671194 +0100
++++ b/crates/turborepo-cache/src/lib.rs	2026-12-30 13:22:59.658446211 +0100
+@@ -5,7 +5,6 @@
+ //! gzipped tarballs.
+ 
+ #![feature(error_generic_member_access)]
+-#![feature(box_patterns)]
+ // miette's derive macro causes false positives for this lint
+ #![allow(unused_assignments)]
+ #![deny(clippy::all)]
+diff -ruN a/crates/turborepo-cache/src/multiplexer.rs b/crates/turborepo-cache/src/multiplexer.rs
+--- a/crates/turborepo-cache/src/multiplexer.rs	2026-12-30 13:22:53.275671216 +0100
++++ b/crates/turborepo-cache/src/multiplexer.rs	2026-12-30 13:22:59.659389459 +0100
+@@ -183,10 +183,12 @@
+             install_result??;
+ 
+             return match http_result {
+-                Err(CacheError::ApiClientError(
+-                    box turborepo_api_client::Error::CacheDisabled { .. },
+-                    ..,
+-                )) => {
++                Err(CacheError::ApiClientError(error, ..))
++                    if matches!(
++                        error.as_ref(),
++                        turborepo_api_client::Error::CacheDisabled { .. }
++                    ) =>
++                {
+                     warn!("failed to put to http cache: cache disabled");
+                     self.should_use_http_cache.store(false, Ordering::Relaxed);
+                     Ok(())
+@@ -230,10 +232,12 @@
+         };
+ 
+         match http_result {
+-            Some(Err(CacheError::ApiClientError(
+-                box turborepo_api_client::Error::CacheDisabled { .. },
+-                ..,
+-            ))) => {
++            Some(Err(CacheError::ApiClientError(error, ..)))
++                if matches!(
++                    error.as_ref(),
++                    turborepo_api_client::Error::CacheDisabled { .. }
++                ) =>
++            {
+                 warn!("failed to put to http cache: cache disabled");
+                 self.should_use_http_cache.store(false, Ordering::Relaxed);
+                 Ok(())
+diff -ruN a/crates/turborepo-lsp/src/lib.rs b/crates/turborepo-lsp/src/lib.rs
+--- a/crates/turborepo-lsp/src/lib.rs	2026-12-30 13:22:53.277671237 +0100
++++ b/crates/turborepo-lsp/src/lib.rs	2026-12-30 13:22:59.660163435 +0100
+@@ -6,7 +6,6 @@
+ //! For more, see the [LSP specification](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/)
+ //! as well as the architecture documentation in `packages/turbo-vsc`.
+ 
+-#![feature(box_patterns)]
+ // miette's derive macro causes false positives for this lint
+ #![allow(unused_assignments)]
+ #![deny(clippy::all)]
+@@ -434,7 +433,12 @@
+ 
+             let daemon = match daemon {
+                 Ok(daemon) => daemon,
+-                Err(DaemonConnectorError::Handshake(box DaemonError::VersionMismatch(message))) => {
++                Err(DaemonConnectorError::Handshake(error))
++                    if matches!(error.as_ref(), DaemonError::VersionMismatch(_)) =>
++                {
++                    let DaemonError::VersionMismatch(message) = error.as_ref() else {
++                        unreachable!()
++                    };
+                     self.client
+                         .show_message(
+                             MessageType::ERROR,
